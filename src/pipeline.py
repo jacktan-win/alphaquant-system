@@ -9,9 +9,11 @@ import pandas as pd
 from datetime import datetime, timedelta
 
 # 添加路径
-_BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_SRC = os.path.dirname(os.path.abspath(__file__))
+_BASE = os.path.dirname(_SRC)
 _ASTOCK_DIR = os.path.join(_BASE, '..', 'skills', 'astock-analyst', 'scripts')
 sys.path.insert(0, _ASTOCK_DIR)
+sys.path.insert(0, _SRC)
 sys.path.insert(0, _BASE)
 
 # 导入外部集成模块

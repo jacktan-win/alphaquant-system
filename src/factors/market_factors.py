@@ -7,11 +7,6 @@ import sys, os
 import numpy as np
 import pandas as pd
 
-# 复用 astock-analyst 的公共库
-_ASTOCK_DIR = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'skills', 'astock-analyst', 'scripts')
-sys.path.insert(0, _ASTOCK_DIR)
-from lib.common import calc_ma
-
 try:
     import tushare as ts
 except ImportError:
