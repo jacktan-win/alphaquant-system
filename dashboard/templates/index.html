@@ -1,0 +1,137 @@
+                    <div style="font-size: 18px; font-weight: bold; 
+                        color: ${report.grade === 'A' ? '#27ae60' : 
+                               report.grade === 'B' ? '#f39c12' :
+                               report.grade === 'C' ? '#e67e22' :
+                               '#e74c3c'};
+                    ">
+                        评级: ${report.grade} ${report.suggestion.split(' ')[0]}
+                    </div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <h5 style="color: #2c3e50; margin-bottom: 10px;">操作建议:</h5>
+                    <p style="color: #7f8c8d;">${report.suggestion}</p>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <h5 style="color: #2c3e50; margin-bottom: 10px;">因子得分分解:</h5>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+            `;
+            
+            // 显示主要因子
+            const breakdown = Object.entries(report.score_breakdown)
+                .sort((a, b) => b[1].contribution - a[1].contribution)
+                .slice(0, 5);
+            
+            breakdown.forEach(([name, data]) => {
+                html += `
+                    <div style="background-color: #f8f9fa; padding: 10px; border-radius: 5px;">
+                        <div style="font-weight: bold; color: #2c3e50;">${name}</div>
+                        <div style="font-size: 14px; color: #7f8c8d;">得分: ${data.score.toFixed(3)}</div>
+                        <div style="font-size: 14px; color: #7f8c8d;">权重: ${data.weight.toFixed(3)}</div>
+                        <div style="font-size: 14px; color: #27ae60; font-weight: bold;">
+                            贡献: ${data.contribution.toFixed(1)}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            contentDiv.innerHTML = html;
+        }
+
+        // 批量分析
+        function analyzeBatch() {
+            const codesInput = document.getElementById('stock-batch').value.trim();
+            if (!codesInput) return;
+            
+            const codes = codesInput.split(',').map(c => c.trim()).filter(c => c);
+            
+            const resultDiv = document.getElementById('analysis-result');
+            const contentDiv = document.getElementById('result-content');
+            
+            resultDiv.style.display = 'block';
+            contentDiv.innerHTML = '<div class="loading">批量分析中，请稍候...</div>';
+            
+            fetch('/api/analyze-batch', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ codes: codes })
+            })
+            .then(response => response.json())
+            .then(data => renderBatchAnalysis(data.data))
+            .catch(error => {
+                contentDiv.innerHTML = `<div style="color: #e74c3c;">分析失败: ${error.message}</div>`;
+            });
+        }
+
+        // 渲染批量分析结果
+        function renderBatchAnalysis(data) {
+            const contentDiv = document.getElementById('result-content');
+            
+            let html = `
+                <div style="margin-bottom: 20px;">
+                    <h4 style="color: #2c3e50; margin-bottom: 10px;">批量分析结果 (共 ${data.length} 只股票)</h4>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="factor-table">
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>代码</th>
+                                <th>行业</th>
+                                <th>得分</th>
+                                <th>评级</th>
+                                <th>操作建议</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            data.forEach((item, index) => {
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><strong>${item.code}</strong></td>
+                        <td>${item.industry}</td>
+                        <td style="font-weight: bold; color: #2c3e50;">${item.composite_score.toFixed(1)}</td>
+                        <td style="font-weight: bold; color: ${item.grade === 'A' ? '#27ae60' : 
+                               item.grade === 'B' ? '#f39c12' :
+                               item.grade === 'C' ? '#e67e22' :
+                               '#e74c3c'};">
+                            ${item.grade}
+                        </td>
+                        <td style="font-size: 14px; color: #7f8c8d;">${item.suggestion}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            contentDiv.innerHTML = html;
+        }
+
+        // 更新最后更新时间
+        function updateLastUpdateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('update-time').textContent = `最后更新: ${timeStr}`;
+        }
+    </script>
+</body>
+</html>
